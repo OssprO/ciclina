@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+**/dist
+**/coverage
+backend/src/platform/prisma/generated
+LICENSE
+docs
+CLAUDE.md

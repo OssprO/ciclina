@@ -1,0 +1,66 @@
+@import 'tailwindcss';
+@import '@fontsource/zen-maru-gothic/latin-400.css';
+@import '@fontsource/zen-maru-gothic/latin-700.css';
+
+/* Colour tokens: the same as docs/diseno/tokens.css (a test compares them). */
+:root {
+  --bg: #f6f1fc;
+  --surface: #ffffff;
+  --ink: #33234f;
+  --muted: #66558a;
+  --primary: #6445b0;
+  --on-primary: #ffffff;
+  --line: #8a6cc2;
+  --grid: #ebe2f9;
+  --shadow: #dccdf5;
+  --periodo: #f6a9be;
+  --periodo-soft: #fce3ea;
+  --folicular: #cfe4fa;
+  --fertil: #b4ead7;
+  --ovulacion: #c9b3f2;
+  --lutea: #ffe6ae;
+  --stress-1: #c77700;
+  --stress-2: #d9480f;
+  --stress-3: #a61e4d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1527;
+    --surface: #272037;
+    --ink: #f2ecfc;
+    --muted: #c0b3db;
+    --primary: #c6adf7;
+    --on-primary: #23173b;
+    --line: #a58bd8;
+    --grid: #261e37;
+    --shadow: #100c19;
+    --periodo: #8e3553;
+    --periodo-soft: #4a2536;
+    --folicular: #274769;
+    --fertil: #1f5646;
+    --ovulacion: #503b86;
+    --lutea: #66501c;
+    --stress-1: #ffb84d;
+    --stress-2: #ff8a5c;
+    --stress-3: #ff8fb0;
+  }
+}
+
+@theme inline {
+  --font-sans: 'Zen Maru Gothic', ui-rounded, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-line: var(--line);
+}
+
+@layer base {
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+}
