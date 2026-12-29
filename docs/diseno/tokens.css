@@ -1,0 +1,43 @@
+:root {
+  --bg: #F6F1FC;
+  --surface: #FFFFFF;
+  --ink: #33234F;
+  --muted: #66558A;
+  --primary: #6445B0;
+  --on-primary: #FFFFFF;
+  --line: #8A6CC2;
+  --grid: #EBE2F9;
+  --shadow: #DCCDF5;
+  --periodo: #F6A9BE;
+  --periodo-soft: #FCE3EA;
+  --folicular: #CFE4FA;
+  --fertil: #B4EAD7;
+  --ovulacion: #C9B3F2;
+  --lutea: #FFE6AE;
+  --stress-1: #C77700;
+  --stress-2: #D9480F;
+  --stress-3: #A61E4D;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1B1527;
+    --surface: #272037;
+    --ink: #F2ECFC;
+    --muted: #C0B3DB;
+    --primary: #C6ADF7;
+    --on-primary: #23173B;
+    --line: #A58BD8;
+    --grid: #261E37;
+    --shadow: #100C19;
+    --periodo: #8E3553;
+    --periodo-soft: #4A2536;
+    --folicular: #274769;
+    --fertil: #1F5646;
+    --ovulacion: #503B86;
+    --lutea: #66501C;
+    --stress-1: #FFB84D;
+    --stress-2: #FF8A5C;
+    --stress-3: #FF8FB0;
+  }
+}

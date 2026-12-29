@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+!.env.example
+.eslintcache
+.vite/
+.DS_Store
+# Prisma Client, generated on install
+backend/src/platform/prisma/generated/
+# Local notes and agent settings
+PROMPT-MAESTRO.md
+.claude/settings.local.json
