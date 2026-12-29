@@ -41,7 +41,7 @@ ARG APP_VERSION=dev
 ENV APP_VERSION=$APP_VERSION
 USER node
 EXPOSE 3000
-HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
+HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --start-interval=1s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:3000/api/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
 CMD ["node", "dist/main.js"]
 
@@ -52,5 +52,5 @@ LABEL org.opencontainers.image.source="https://github.com/OssprO/ciclina" \
 COPY infra/web/default.conf /etc/nginx/conf.d/default.conf
 COPY infra/web/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /repo/frontend/dist /usr/share/nginx/html
-HEALTHCHECK --interval=15s --timeout=3s --retries=3 \
+HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --start-interval=1s --retries=3 \
   CMD ["wget", "-q", "--spider", "http://127.0.0.1:8080/"]

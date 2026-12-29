@@ -45,6 +45,7 @@ const cases = {
     `import { x } from '../../../platform/zz-probe/db';\nexport const y = x;`,
     DEPS,
   ],
+  [`${F}/ui/alias.ts`]: [`import { x } from '@/platform/zz-probe/db';\nexport const y = x;`, DEPS],
   'frontend/src/platform/zz-probe/db.ts': [`export const x = 1;`, null],
   [`${C}/ok.ts`]: [`export const x = Math.round(1.5);`, null],
   [`${C}/date.ts`]: [`export const x = () => new Date();`, 'no-restricted-globals'],

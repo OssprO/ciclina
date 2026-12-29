@@ -24,7 +24,7 @@ cleanup() {
   # deploy.sh prunes the unused images of this app, and with them the ones this was given.
   for part in api web; do docker tag "${image}-${part}:0.0.1" "ciclina-${part}:rehearsal" 2> /dev/null || true; done
   # By tag: by id it would take the images it was given too.
-  docker rmi "${image}"-{api,web}:0.0.{1,2} > /dev/null 2>&1 || true
+  docker rmi "${image}"-{api,web}:0.0.{1,2,3} > /dev/null 2>&1 || true
   rm -rf "$work"
 }
 trap cleanup EXIT
@@ -39,12 +39,15 @@ sql() { docker compose exec -T db psql -U postgres -d ciclina -v ON_ERROR_STOP=1
 fails() { if "$@" > "${work}/out" 2>&1; then return 1; fi; }
 snapshots() { docker compose --progress quiet run --rm -T --user "$(id -u):$(id -g)" restic "$@" snapshots --json; }
 
-step "preparing two versions, the second one broken"
+step "preparing three versions: one works, one does not start, one has a migration that fails"
 docker run --detach --name "$registry" --publish "127.0.0.1:${registry_port}:5000" registry:3 > /dev/null
 docker tag ciclina-api:rehearsal "${image}-api:0.0.1"
 printf 'FROM ciclina-api:rehearsal\nCMD ["node", "-e", "process.exit(1)"]\n' |
   docker build --quiet --tag "${image}-api:0.0.2" - > /dev/null
-for version in 0.0.1 0.0.2; do
+printf '%s\n' 'FROM ciclina-api:rehearsal' 'USER root' \
+  'RUN mkdir prisma/migrations/29990101000000_broken && echo "SELECT 1/0;" > prisma/migrations/29990101000000_broken/migration.sql' \
+  'USER node' | docker build --quiet --tag "${image}-api:0.0.3" - > /dev/null
+for version in 0.0.1 0.0.2 0.0.3; do
   docker tag ciclina-web:rehearsal "${image}-web:${version}"
   for part in api web; do docker push --quiet "${image}-${part}:${version}" > /dev/null; done
 done
@@ -76,6 +79,17 @@ step "a broken version goes back to the one that ran"
 fails ./deploy.sh 0.0.2
 running 0.0.1
 grep -qx 'CICLINA_TAG=0.0.1' .env
+
+step "a migration that fails goes back too"
+fails ./deploy.sh 0.0.3
+running 0.0.1
+grep -qx 'CICLINA_TAG=0.0.1' .env
+# The workflow's log is public: it must not carry the containers' logs.
+if grep -q 'division by zero' "${work}/out"; then false; fi
+# The recovery in docs/OPERACION.md, and then deploys work again.
+docker compose run --rm -T migrate node_modules/.bin/prisma migrate resolve --rolled-back 29990101000000_broken > /dev/null 2>&1
+./deploy.sh 0.0.1 > /dev/null 2>&1
+running 0.0.1
 
 step "backups without a remote, and their restore test"
 ./backup.sh > /dev/null

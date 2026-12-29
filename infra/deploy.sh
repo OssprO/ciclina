@@ -35,11 +35,24 @@ fi
 set_tag "$tag"
 if ! docker compose up --detach --wait --wait-timeout 300 --remove-orphans; then
   echo "deploy: ${tag} did not come up healthy" >&2
-  docker compose logs --tail 50 migrate api web >&2 || true
+  docker compose ps --all >&2 || true
+  # Only for a person at the server: the workflow's output is public, and a database error can
+  # quote a row.
+  if [[ -t 2 ]]; then
+    docker compose logs --tail 50 migrate api web >&2 || true
+  else
+    echo "deploy: see why on the server: docker compose logs --tail 50 migrate api web" >&2
+  fi
   if [[ -n "$previous" && "$previous" != "$tag" ]]; then
     echo "deploy: going back to ${previous}" >&2
     set_tag "$previous"
-    docker compose up --detach --wait --wait-timeout 300 --remove-orphans || true
+    # Without `migrate`: after a migration that failed, Prisma refuses to run in any version,
+    # and the API would wait for it forever.
+    if docker compose up --detach --wait --wait-timeout 300 --no-deps api web; then
+      echo "deploy: ${previous} is running again" >&2
+    else
+      echo "deploy: ${previous} DID NOT COME BACK: the app is down (docs/OPERACION.md)" >&2
+    fi
   fi
   exit 1
 fi

@@ -37,7 +37,23 @@ Pide confirmación y respalda antes lo que hay. Se pierde todo lo posterior a es
 | --- | --- |
 | 502 | Un contenedor no está sano, o `WEB_PORT` no es el del virtual host |
 | Deploy: `denied` | Las imágenes de GHCR siguen privadas |
-| Deploy: `did not come up healthy` | Ya regresó a la anterior; la salida trae los últimos logs |
+| Deploy: `did not come up healthy` | Regresó a la anterior. Mira el motivo en el servidor: `docker compose logs --tail 50 migrate api web` (no sale en Actions porque es público) |
+| `migrate`: `P3009` o `P3018` | Falló una migración; ver abajo |
 | `backup: … is not deploy's` | Algo corrió como root. Haz el `chown` que indica |
 | `restic` termina con error de llave | `B2_KEY_ID` o `B2_APPLICATION_KEY` incompletas en el `.env` |
 | `set RESTIC_PASSWORD` | Falta en el `.env`: aquí no hay respaldos sin cifrar |
+
+## Si falla una migración
+
+La versión anterior sigue funcionando, pero Prisma rechaza cualquier migración nueva hasta aclarar la que falló. Su nombre está en `docker compose logs migrate`.
+
+1. Comprueba que no dejó cambios a medias. Lo normal es que no: Postgres deshace el archivo completo si algo falla, salvo que use `CREATE INDEX CONCURRENTLY` o sus propias transacciones.
+2. Márcala como deshecha:
+
+   ```bash
+   docker compose run --rm migrate node_modules/.bin/prisma migrate resolve --rolled-back NOMBRE
+   ```
+
+3. Corrige la migración en un PR y despliega.
+
+Si quedó a medias, usa `./restore.sh` con la copia que `deploy.sh` hizo justo antes.

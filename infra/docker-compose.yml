@@ -31,6 +31,8 @@ services:
       # Over TCP: during the first start the image only listens on its socket.
       test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d ciclina']
       interval: 5s
+      start_period: 30s
+      start_interval: 1s
       timeout: 3s
       retries: 10
     logging: *logging
