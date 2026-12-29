@@ -14,3 +14,6 @@ backend/src/platform/prisma/generated/
 # Local notes and agent settings
 PROMPT-MAESTRO.md
 .claude/settings.local.json
+
+# Written and removed by eslint.rules.test.mjs
+zz-probe/

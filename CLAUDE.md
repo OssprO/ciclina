@@ -64,4 +64,10 @@ Si una tarea choca con una de estas, detente y dilo.
 
 ## Comandos
 
-Se completan en la fase 0 (`dev`, `lint`, `typecheck`, `test`, `test:int`, `test:e2e`, `build`).
+- `pnpm dev` · `pnpm build` · `pnpm db:up` (Postgres local en 5434)
+- `pnpm lint` · `pnpm typecheck` · `pnpm format:check`
+- `pnpm test`: unitarias y reglas de arquitectura · `pnpm test:int`: contra Postgres 18
+- `pnpm test:ops`: ensayo de despliegue, reversión, respaldo y restauración (antes, las dos imágenes; ver el script)
+- `test:e2e` llega en la fase 2.
+
+El frontend se organiza en `app/` (une todo), `features/<f>/{application,ui}` y `platform/` (adaptadores). El lint lo verifica.

@@ -20,7 +20,7 @@ Lo que haces tú, en orden. Lo demás lo hace Claude en cada PR.
 | F. Rutina | Siempre |
 | G. Abrir al público | Etapa 2 |
 
-Los archivos de `infra/` llegan con el PR de la fase 0. Si ahí cambia el nombre de una variable, manda `infra/env.production.example`.
+Las variables están explicadas en `infra/env.production.example`. Qué hacer cuando algo falla: [`OPERACION.md`](OPERACION.md).
 
 ---
 
@@ -245,7 +245,7 @@ Aquí **no** se usa `certbot --nginx`, como en las otras apps: crea por su cuent
    sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub           # [VPS]
    ```
 
-4. **Settings → Rules → Rulesets → New branch ruleset**: nombre `main`, **Enforcement: Active**, destino **Default branch**. Activa **Restrict deletions**, **Block force pushes**, **Require a pull request before merging** (0 aprobaciones) y **Require status checks to pass**, con los jobs que ya hayan corrido en el PR.
+4. **Settings → Rules → Rulesets → New branch ruleset**: nombre `main`, **Enforcement: Active**, destino **Default branch**. Activa **Restrict deletions**, **Block force pushes**, **Require a pull request before merging** (0 aprobaciones) y **Require status checks to pass**, con `checks`, `integration`, `audit` y `rehearsal`.
 5. **Settings → Advanced Security**: activa **Dependabot alerts**, **Dependabot security updates**, **Secret scanning** con **Push protection** y **Private vulnerability reporting**.
 
 ---
@@ -254,7 +254,7 @@ Aquí **no** se usa `certbot --nginx`, como en las otras apps: crea por su cuent
 
 ### C1. Desplegar
 
-1. Revisa y fusiona el PR de la fase 0. En **Actions**, primero corre **CI** y luego **Deploy**.
+1. Revisa y fusiona el PR de la fase 0. En **Actions** corre **Deploy**, que incluye la CI.
 2. Es probable que el primer **Deploy** falle con `denied`: las imágenes nacen privadas. En tu perfil de GitHub, **Packages → ciclina-api → Package settings → Change visibility → Public**. Repite con `ciclina-web` y pulsa **Re-run failed jobs**. No contienen secretos.
 3. **[PC]** Comprueba:
 
@@ -300,7 +300,6 @@ Usa tu cuenta actual, con **bucket y llave propios**: Meditorio comparte los de 
    ./backup.sh             # un respaldo completo
    ./backup.sh list        # una copia en el VPS y otra en B2
    ./restore-test.sh       # debe terminar en OK
-   docker compose up -d    # la API toma la URL de healthchecks.io
    ```
 
 3. **[deploy]** `crontab -e` y agrega, sin tocar las líneas de DepAdmin (3:30) ni Meditorio (3:45):

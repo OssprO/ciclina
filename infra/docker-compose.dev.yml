@@ -1,0 +1,28 @@
+# Development database, with production's roles. The app runs on your machine: pnpm dev.
+name: ciclina-dev
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ciclina
+      CICLINA_MIGRATOR_PASSWORD: ciclina_migrator
+      CICLINA_APP_PASSWORD: ciclina_app
+      # `prisma migrate dev` creates a shadow database.
+      CICLINA_MIGRATOR_CREATEDB: 'true'
+    ports:
+      # Localhost only; 5434 because DepAdmin's uses 5433.
+      - '127.0.0.1:${DB_PORT:-5434}:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./postgres:/docker-entrypoint-initdb.d:ro,z
+    healthcheck:
+      # Over TCP: during the first start the image only listens on its socket.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d ciclina']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
