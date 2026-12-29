@@ -1,0 +1,95 @@
+# Production (docs/DESPLIEGUE.md). Lives next to its .env (infra/env.production.example), on
+# our VPS in /opt/ciclina. Only `web` is published, and only on 127.0.0.1: the server's own
+# nginx is the one facing the internet, with HTTPS.
+name: ciclina
+
+x-logging: &logging # Docker keeps logs forever by default; this caps them at 30 MB per service.
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+x-api-image: &api-image ${CICLINA_IMAGE:-ghcr.io/osspro/ciclina}-api:${CICLINA_TAG:?set CICLINA_TAG in .env}
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    # Errors without their DETAIL line, which quotes the values of the row.
+    command: ['postgres', '-c', 'log_error_verbosity=terse']
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ciclina
+      CICLINA_MIGRATOR_PASSWORD: ${CICLINA_MIGRATOR_PASSWORD:?set CICLINA_MIGRATOR_PASSWORD in .env}
+      CICLINA_APP_PASSWORD: ${CICLINA_APP_PASSWORD:?set CICLINA_APP_PASSWORD in .env}
+    volumes:
+      # Postgres 18 images keep data under a versioned subfolder of this path.
+      - db-data:/var/lib/postgresql
+      # The roles (ADR-0008); it runs only when the volume is empty.
+      - ./postgres:/docker-entrypoint-initdb.d:ro,z
+    healthcheck:
+      # Over TCP: during the first start the image only listens on its socket.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d ciclina']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    logging: *logging
+
+  # Applies pending migrations, then exits; the API starts only after it succeeds.
+  migrate:
+    image: *api-image
+    command: ['node_modules/.bin/prisma', 'migrate', 'deploy']
+    environment:
+      MIGRATION_DATABASE_URL: postgresql://ciclina_migrator:${CICLINA_MIGRATOR_PASSWORD}@db:5432/ciclina
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+    logging: *logging
+
+  api:
+    image: *api-image
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DATABASE_URL: postgresql://ciclina_app:${CICLINA_APP_PASSWORD}@db:5432/ciclina
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    logging: *logging
+
+  web:
+    image: ${CICLINA_IMAGE:-ghcr.io/osspro/ciclina}-web:${CICLINA_TAG}
+    restart: unless-stopped
+    ports:
+      # On our VPS, 8063 is DepAdmin's and 8064 Meditorio's.
+      - '127.0.0.1:${WEB_PORT:-8065}:8080'
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    depends_on:
+      api:
+        condition: service_healthy
+    logging: *logging
+
+  # Backups (backup.sh, restore-test.sh): restic encrypts them before they are written. It runs
+  # only when a script calls it (docker compose run), never with `up`.
+  restic:
+    image: restic/restic:0.20.0
+    profiles: [tools]
+    environment:
+      RESTIC_REPOSITORY: /backups/restic
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:-}
+      # The source when copying to the remote is the local repository: same password.
+      RESTIC_FROM_PASSWORD: ${RESTIC_PASSWORD:-}
+      RESTIC_CACHE_DIR: /backups/.cache
+      AWS_ACCESS_KEY_ID: ${B2_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${B2_APPLICATION_KEY:-}
+    volumes:
+      - ${BACKUP_DIR:-/var/backups/ciclina}:/backups:z
+    logging: *logging
+
+volumes:
+  db-data:

@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+**/*.tsbuildinfo
+.git
+.github
+.husky
+.claude
+docs
+infra/*.sh
+infra/*.yml
+infra/postgres
+infra/test
