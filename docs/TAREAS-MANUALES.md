@@ -65,11 +65,11 @@ free -h                 # columna «available»
 df -h /                 # espacio libre
 uname -m                # x86_64
 docker compose version
-sudo ss -ltnp | grep -E ':8065\b' || echo "8065 libre"
+sudo ss -ltnp | grep -E ':8067\b' || echo "8067 libre"
 ```
 
 - Avisa antes de seguir si hay menos de 1 GB de memoria disponible, menos de 5 GB de disco, o si `uname` dice `aarch64`.
-- 8063 es de DepAdmin y 8064 de Meditorio. Si el 8065 está ocupado, elige otro y cámbialo en B5 y B6.
+- Ya están en uso: 8063 (DepAdmin), 8064 (Meditorio), 8065 y 8066 (CV). Si el 8067 no sale libre, **detente**: elige otro y cámbialo en B5 y B6.
 
 ### B3. Carpetas
 
@@ -118,7 +118,7 @@ sudo install -d -o deploy -g deploy -m 700 /var/backups/ciclina
    cat > .env <<EOF
    CICLINA_IMAGE=ghcr.io/osspro/ciclina
    CICLINA_TAG=latest
-   WEB_PORT=8065
+   WEB_PORT=8067
    POSTGRES_PASSWORD=$(openssl rand -hex 32)
    CICLINA_MIGRATOR_PASSWORD=$(openssl rand -hex 32)
    CICLINA_APP_PASSWORD=$(openssl rand -hex 32)
@@ -188,7 +188,7 @@ Aquí **no** se usa `certbot --nginx`, como en las otras apps: crea por su cuent
        ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
        location / {
-           proxy_pass http://127.0.0.1:8065;
+           proxy_pass http://127.0.0.1:8067;
            proxy_http_version 1.1;
            proxy_set_header Host $host;
            proxy_set_header X-Forwarded-For $remote_addr;
@@ -228,10 +228,14 @@ Aquí **no** se usa `certbot --nginx`, como en las otras apps: crea por su cuent
 
    ```bash
    R="--env production -R OssprO/ciclina"
-   gh secret set DEPLOY_HOST $R --body TU_IP
+   IP=$(dig +short ciclina.osspro.site)
+   echo "$IP"                  # la IPv4 de tu VPS; si sale vacío, no sigas
+   ssh-keyscan -t ed25519 "$IP" 2>/dev/null | grep -v '^#' > /tmp/ciclina_host
+   cat /tmp/ciclina_host       # una línea con «ssh-ed25519»; si sale vacío, no sigas
+   gh secret set DEPLOY_HOST $R --body "$IP"
    gh secret set DEPLOY_USER $R --body deploy
    gh secret set DEPLOY_SSH_KEY $R < ~/.ssh/ciclina_deploy
-   ssh-keyscan -t ed25519 TU_IP 2>/dev/null | gh secret set DEPLOY_KNOWN_HOSTS $R
+   gh secret set DEPLOY_KNOWN_HOSTS $R < /tmp/ciclina_host
    gh variable set APP_URL $R --body https://ciclina.osspro.site
    gh secret list $R           # deben salir cuatro
    ```
@@ -241,7 +245,7 @@ Aquí **no** se usa `certbot --nginx`, como en las otras apps: crea por su cuent
 3. Compara la huella; las dos líneas deben coincidir:
 
    ```bash
-   ssh-keyscan -t ed25519 TU_IP 2>/dev/null | ssh-keygen -lf -     # [PC]
+   ssh-keygen -lf /tmp/ciclina_host                                # [PC]
    sudo ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub           # [VPS]
    ```
 

@@ -67,8 +67,8 @@ services:
     image: ${CICLINA_IMAGE:-ghcr.io/osspro/ciclina}-web:${CICLINA_TAG}
     restart: unless-stopped
     ports:
-      # On our VPS, 8063 is DepAdmin's and 8064 Meditorio's.
-      - '127.0.0.1:${WEB_PORT:-8065}:8080'
+      # On our VPS, 8063 to 8066 belong to other apps.
+      - '127.0.0.1:${WEB_PORT:-8067}:8080'
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']
     depends_on:
