@@ -8,7 +8,7 @@
 
 **Diferencias con DepAdmin.** Sin registro de IPs; respaldos con retención de 30 días; correo y respaldo externo opcionales para quien se autoaloje.
 
-**Mismo VPS que Meditorio** (https://github.com/OssprO/meditorio), que ya ocupa el puerto 8064: Ciclina usa el 8065. De ahí sale la parte del servidor de los avisos ([ADR-0006](0006-envio-de-avisos.md)).
+**Mismo VPS que Meditorio** (https://github.com/OssprO/meditorio), que ya ocupa el puerto 8064: Ciclina usa el 8067 (el 8065 y el 8066 son del CV). De ahí sale la parte del servidor de los avisos ([ADR-0006](0006-envio-de-avisos.md)).
 
 **Autoalojar.** `docker compose up` con imágenes publicadas y un `.env`; un script genera las llaves VAPID y los secretos.
 

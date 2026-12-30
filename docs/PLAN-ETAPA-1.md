@@ -21,7 +21,7 @@ El calendario llega al teléfono en la fase 2, **antes** que las cuentas. Así s
 Lo que haces tú en cada fase, paso a paso: [`TAREAS-MANUALES.md`](TAREAS-MANUALES.md).
 
 **Fase 0**
-- El VPS ya aloja DepAdmin (puerto 8063, respaldo 3:30) y Meditorio (8064, respaldo 3:45). Ciclina usa el **8065** y respalda a las **4:00**, con su propio proyecto de Compose, carpetas, llave SSH y contraseña de `restic`. Antes de instalar se revisan memoria y disco: será el tercer Postgres.
+- El VPS ya aloja DepAdmin (puerto 8063, respaldo 3:30), Meditorio (8064, respaldo 3:45) y el CV (8065 y 8066). Ciclina usa el **8067** y respalda a las **4:00**, con su propio proyecto de Compose, carpetas, llave SSH y contraseña de `restic`. Antes de instalar se revisan memoria y disco: será el tercer Postgres.
 - `backup.sh local`, que corre antes de cada despliegue, crea el repositorio local si falta. Sin eso, reintentar el primer despliegue fallaría. Se prueba en el ensayo local.
 - Mismo mecanismo que DepAdmin: nginx del VPS → `127.0.0.1:${WEB_PORT}` → contenedor web → api → Postgres 18 propio. Usuario `deploy`, imágenes en GHCR, versiones por Conventional Commits, `deploy.sh` con respaldo previo y reversión.
 - **Sin IPs en disco:** `access_log off` y `error_log /dev/null crit` en **todos** los bloques del virtual host del VPS (también la redirección a HTTPS) y en el nginx del contenedor. Los de DepAdmin y Meditorio sí guardan IPs: no se copian tal cual; el logger de la API no registra IP, agente, cuerpos ni cabeceras.

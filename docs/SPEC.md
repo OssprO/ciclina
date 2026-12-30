@@ -313,7 +313,7 @@ Si nadie dice otra cosa, vale la respuesta por defecto.
 | --- | --- |
 | ¿Aceptan que sin contraseña **y** sin código los registros se pierden? | Sí (opción B) |
 | ¿Qué teléfono es la referencia? | Android con Chrome; el iPhone se prueba en la fase 5 |
-| Puerto en el VPS | 8065, si está libre (8063 es de DepAdmin y 8064 de Meditorio) |
+| Puerto en el VPS | 8067 (8063 es de DepAdmin, 8064 de Meditorio, y 8065 y 8066 del CV) |
 | ¿Cabe `ciclina.osspro.site` en la cuenta de Resend? | Por confirmar en la cuenta. La cuota diaria se comparte: DepAdmin ya reserva 90 de 100 correos, así que hay que repartirla antes de la fase 3 |
 | ¿Cómo se comparte lo esencial con otra persona en el MVP? | Botón «Compartir resumen» (texto); la vista de pareja va en la Etapa 2 |
 | ¿Repositorio público desde el inicio? | Sí, sin datos reales |
